@@ -8,9 +8,9 @@ android {
  defaultConfig {
   applicationId = "ru.sakura.youtube"
   minSdk = 23
-  targetSdk = 35
-  versionCode = 1
-  versionName = "1.0-alpha"
+  targetSdk = 28
+  versionCode = 2
+  versionName = "1.0.1-alpha"
  }
  compileOptions {
   sourceCompatibility = JavaVersion.VERSION_17
