@@ -20,6 +20,7 @@ class MainActivity : Activity() {
  private lateinit var header: LinearLayout
  private var fullscreenView: View? = null
  private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
+ private lateinit var chrome: WebChromeClient
 
  override fun onCreate(savedInstanceState: Bundle?) {
   super.onCreate(savedInstanceState)
@@ -62,7 +63,7 @@ class MainActivity : Activity() {
   CookieManager.getInstance().setAcceptCookie(true)
   CookieManager.getInstance().setAcceptThirdPartyCookies(web, true)
   web.webViewClient = WebViewClient()
-  web.webChromeClient = object : WebChromeClient() {
+  chrome = object : WebChromeClient() {
    override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
     if (view == null) return
     if (fullscreenView != null) {
@@ -94,6 +95,7 @@ class MainActivity : Activity() {
     window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
    }
   }
+  web.webChromeClient = chrome
   root.addView(web,LinearLayout.LayoutParams(
    ViewGroup.LayoutParams.MATCH_PARENT,0,1f
   ))
@@ -110,7 +112,7 @@ class MainActivity : Activity() {
  @Deprecated("Deprecated in Android")
  override fun onBackPressed() {
   if (fullscreenView != null) {
-   web.webChromeClient?.onHideCustomView()
+   chrome.onHideCustomView()
   } else if (::web.isInitialized && web.canGoBack()) {
    web.goBack()
   } else {
