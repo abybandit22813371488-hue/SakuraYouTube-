@@ -7,16 +7,16 @@ android {
  compileSdk = 35
  defaultConfig {
   applicationId = "ru.sakura.youtube.fresh"
-  minSdk = 23
+  minSdk = 24
   targetSdk = 32
-  versionCode = 4
-  versionName = "1.1.0"
+  versionCode = 5
+  versionName = "1.2.0-alpha1"
  }
  compileOptions {
   sourceCompatibility = JavaVersion.VERSION_17
   targetCompatibility = JavaVersion.VERSION_17
  }
- kotlinOptions {
+ dependencies {\n  implementation("com.github.singbox-libbox:libbox-android:1.14.10")\n }\n kotlinOptions {
   jvmTarget = "17"
  }
 }
