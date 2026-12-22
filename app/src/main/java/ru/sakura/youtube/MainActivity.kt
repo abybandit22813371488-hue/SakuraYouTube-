@@ -199,15 +199,18 @@ class MainActivity : Activity() {
   Base64.encodeToString(cipher.iv + encrypted, Base64.NO_WRAP)
  } catch (_: Exception) { null }
 
- private fun decrypt(value: String?): String? = try {
+ private fun decrypt(value: String?): String? {
   if (value.isNullOrBlank()) return null
-  val bytes = Base64.decode(value, Base64.NO_WRAP)
-  val iv = bytes.copyOfRange(0, 12)
-  val encrypted = bytes.copyOfRange(12, bytes.size)
-  val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-  cipher.init(Cipher.DECRYPT_MODE, getSecretKey(), GCMParameterSpec(128, iv))
-  String(cipher.doFinal(encrypted), StandardCharsets.UTF_8)
- } catch (_: Exception) { null }
+  return try {
+   val bytes = Base64.decode(value, Base64.NO_WRAP)
+   if (bytes.size <= 12) return null
+   val iv = bytes.copyOfRange(0, 12)
+   val encrypted = bytes.copyOfRange(12, bytes.size)
+   val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+   cipher.init(Cipher.DECRYPT_MODE, getSecretKey(), GCMParameterSpec(128, iv))
+   String(cipher.doFinal(encrypted), StandardCharsets.UTF_8)
+  } catch (_: Exception) { null }
+ }
 
  override fun onSaveInstanceState(outState: Bundle) {
   if (::web.isInitialized) web.saveState(outState)
