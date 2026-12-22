@@ -9,8 +9,8 @@ android {
   applicationId = "ru.sakura.youtube.fresh"
   minSdk = 23
   targetSdk = 32
-  versionCode = 3
-  versionName = "1.0.2-test"
+  versionCode = 4
+  versionName = "1.1.0"
  }
  compileOptions {
   sourceCompatibility = JavaVersion.VERSION_17
