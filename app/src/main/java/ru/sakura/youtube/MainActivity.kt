@@ -67,6 +67,11 @@ class MainActivity : Activity() {
    setOnClickListener { showSubscriptionSettings() }
   })
   header.addView(Button(this).apply {
+   text = "Автовыбор"
+   setTextColor(Color.rgb(83,35,70))
+   setOnClickListener { selectFastestNode() }
+  })
+  header.addView(Button(this).apply {
    text = "Обновить"
    setTextColor(Color.rgb(83,35,70))
    setOnClickListener { if (::web.isInitialized) web.reload() }
@@ -122,6 +127,32 @@ class MainActivity : Activity() {
   setContentView(root)
   if (savedInstanceState == null) web.loadUrl("https://m.youtube.com/")
   else web.restoreState(savedInstanceState)
+ }
+
+ private fun selectFastestNode() {
+  val subscription = decrypt(prefs.getString("subscription_blob", null))
+  if (subscription.isNullOrBlank()) {
+   android.widget.Toast.makeText(this, "Сначала добавьте подписку", android.widget.Toast.LENGTH_SHORT).show()
+   showSubscriptionSettings()
+   return
+  }
+  android.widget.Toast.makeText(this, "Проверяю серверы…", android.widget.Toast.LENGTH_SHORT).show()
+  Thread {
+   val result = runCatching {
+    val nodes = ServerSelector.loadNodes(subscription)
+    if (nodes.isEmpty()) null else ServerSelector.chooseFastest(nodes)
+   }.getOrNull()
+   runOnUiThread {
+    if (isFinishing || isDestroyed) return@runOnUiThread
+    if (result == null) {
+     android.widget.Toast.makeText(this, "Не удалось найти доступные VLESS-серверы", android.widget.Toast.LENGTH_LONG).show()
+    } else {
+     val (node, latency) = result
+     encrypt(node.uri)?.let { prefs.edit().putString("selected_node_blob", it).apply() }
+     android.widget.Toast.makeText(this, "Лучший узел: ${node.name} · TCP ${latency} мс", android.widget.Toast.LENGTH_LONG).show()
+    }
+   }
+  }.start()
  }
 
  private fun showSubscriptionSettings() {
